@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Entorno Profesional – Set 2</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f4f4;padding:20px}
+.container{max-width:1050px;margin:auto;background:#fff;padding:20px;border-radius:8px}
+h1{text-align:center}
+.question{margin-bottom:16px}
+.options button{display:block;width:100%;margin:4px 0;padding:10px;border:1px solid #ccc;border-radius:5px;cursor:pointer;background:#eee;text-align:left}
+.options button.correct{background:#c8f7c5;border-color:#2ecc71}
+.options button.wrong{background:#f7c5c5;border-color:#e74c3c}
+.explanation{font-size:.9em;margin-top:5px}
+#score{font-weight:bold;margin:15px 0}
+#final{display:none;text-align:center}
+#finish{background:#333;color:#fff;padding:10px 20px;border:none;border-radius:5px;cursor:pointer}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h1>Entorno Profesional – ENAIRE (Set 2 · 50 preguntas)</h1>
+<div id="score">Aciertos: 0 | Errores: 0</div>
+<div id="quiz"></div>
+<button id="finish" onclick="finishTest()">Finalizar test</button>
+<div id="final"></div>
+</div>
+
+<script>
+const questions = [
+/* 1–10 Marco general */
+{q:"1. ENAIRE desarrolla su actividad bajo principios de:",a:["Rentabilidad y rapidez","Seguridad, eficiencia y sostenibilidad","Competencia y mercado","Exclusividad estatal"],c:1,e:"Tríada estratégica."},
+{q:"2. La seguridad operacional en ENAIRE tiene carácter:",a:["Secundario","Condicionado al coste","Prioritario","Opcional"],c:2,e:"Siempre prioritaria."},
+{q:"3. ENAIRE actúa como proveedor de servicios:",a:["Solo nacionales","Europeos","De navegación aérea","Aeroportuarios"],c:2,e:"Proveedor SNA."},
+{q:"4. El espacio aéreo gestionado por ENAIRE incluye:",a:["Solo FIR Madrid","FIR Madrid y Barcelona","Todo el espacio aéreo español","Solo espacio peninsular"],c:2,e:"Todo el espacio aéreo."},
+{q:"5. ENAIRE presta servicio tanto a vuelos:",a:["Regulares","Militares","Civiles","Civiles y militares"],c:3,e:"Ambos tipos."},
+
+/* 11–20 Organización */
+{q:"6. La estructura organizativa de ENAIRE se orienta a:",a:["Resultados económicos","Prestación segura del servicio","Competencia internacional","Reducción de costes"],c:1,e:"Servicio seguro."},
+{q:"7. Los centros de control de área permiten gestionar:",a:["Rodaje","Aproximación","Tráfico en ruta","Operaciones aeroportuarias"],c:2,e:"ACC."},
+{q:"8. Las torres de control se encargan de:",a:["Ruta","Área","Movimiento en aeródromo","Planificación estratégica"],c:2,e:"Control local."},
+{q:"9. El servicio de aproximación gestiona:",a:["Rodaje","Fases iniciales y finales del vuelo","Solo despegues","Solo aterrizajes"],c:1,e:"Llegadas y salidas."},
+{q:"10. El servicio FIS tiene como objetivo principal:",a:["Separar tráfico","Informar y alertar","Autorizar vuelos","Planificar rutas"],c:1,e:"Información y alerta."},
+
+/* 21–30 Personal y formación */
+{q:"11. La formación inicial ATC se caracteriza por:",a:["Ser solo teórica","Ser continua y progresiva","Finalizar con habilitación","No incluir simulador"],c:1,e:"Proceso continuo."},
+{q:"12. El simulador en formación ATC sirve para:",a:["Evaluar idiomas","Practicar procedimientos","Sustituir OJT","Certificar aeronaves"],c:1,e:"Entrenamiento operativo."},
+{q:"13. La habilitación ATC depende de:",a:["Antigüedad","Evaluación continua","Edad","Convenio"],c:1,e:"Evaluación."},
+{q:"14. El mantenimiento de competencias exige:",a:["Cursos ocasionales","Entrenamiento periódico","Examen único","Nada"],c:1,e:"Formación recurrente."},
+{q:"15. La fatiga operacional se gestiona mediante:",a:["Turnos libres","SMS y FRMS","Horas extra","Autogestión"],c:1,e:"Gestión del riesgo de fatiga."},
+
+/* 31–40 Cultura y valores */
+{q:"16. La cultura de seguridad promueve:",a:["Sanción inmediata","Reporte de sucesos","Ocultación de errores","Control jerárquico"],c:1,e:"Reporte."},
+{q:"17. La Just Culture implica:",a:["Impunidad","Equilibrio entre responsabilidad y aprendizaje","Sanción automática","Ausencia de normas"],c:1,e:"Principio clave."},
+{q:"18. Un suceso operacional debe:",a:["Ocultarse","Reportarse","Ignorarse","Sancionarse"],c:1,e:"Reporte obligatorio."},
+{q:"19. El aprendizaje organizacional se basa en:",a:["Errores individuales","Análisis de sucesos","Sanciones","Recompensas"],c:1,e:"Mejora continua."},
+{q:"20. El factor humano es considerado:",a:["Un riesgo","Un coste","Un elemento clave","Un problema"],c:2,e:"Elemento central."},
+
+/* 41–50 Estrategia y entorno */
+{q:"21. La digitalización en ENAIRE busca:",a:["Reducir personal","Mejorar eficiencia y seguridad","Eliminar servicios","Privatizar"],c:1,e:"Transformación digital."},
+{q:"22. La innovación se orienta a:",a:["Costes","Seguridad y capacidad","Marketing","Imagen"],c:1,e:"Objetivo estratégico."},
+{q:"23. La sostenibilidad en navegación aérea implica:",a:["Reducir tráfico","Optimizar trayectorias","Eliminar vuelos","Aumentar tasas"],c:1,e:"Menor impacto ambiental."},
+{q:"24. ENAIRE colabora con otros proveedores para:",a:["Competir","Interoperar","Externalizar","Eliminar redundancias"],c:1,e:"Interoperabilidad."},
+{q:"25. El entorno europeo condiciona a ENAIRE por:",a:["Regulación UE","Competencia privada","Mercado libre","OACI"],c:0,e:"Marco europeo."},
+
+/* 51–60 Servicios */
+{q:"26. ATS engloba:",a:["ATC, FIS y ALRS","AIS y MET","CNS","SMS"],c:0,e:"Servicios ATS."},
+{q:"27. CNS asegura:",a:["Separación","Comunicación, navegación y vigilancia","Información","Planificación"],c:1,e:"Soporte técnico."},
+{q:"28. AIS garantiza información:",a:["Comercial","Actualizada y oficial","Confidencial","Militar"],c:1,e:"Información aeronáutica."},
+{q:"29. ATFM gestiona:",a:["Separación","Capacidad y afluencia","Licencias","Formación"],c:1,e:"Gestión de flujos."},
+{q:"30. ASM se encarga de:",a:["Asignar frecuencias","Gestionar espacio aéreo","Separar aeronaves","Publicar NOTAM"],c:1,e:"Airspace Management."},
+
+/* 61–70 Marco europeo */
+{q:"31. El Cielo Único Europeo pretende:",a:["Un proveedor único","Reducir fragmentación","Eliminar Estados","Privatizar servicios"],c:1,e:"Objetivo SES."},
+{q:"32. Los FAB se definen por:",a:["Fronteras políticas","Flujos de tráfico","Idiomas","Costes"],c:1,e:"Bloques funcionales."},
+{q:"33. El sistema de rendimiento europeo evalúa:",a:["Beneficios","Seguridad, capacidad, costes y medioambiente","Solo seguridad","Solo costes"],c:1,e:"Cuatro KPAs."},
+{q:"34. ENAIRE participa en proyectos SESAR para:",a:["Marketing","Investigación e innovación","Competir","Privatizar"],c:1,e:"I+D+i."},
+{q:"35. SESAR busca:",a:["Más controladores","Modernización ATM","Eliminar radar","Reducir vuelos"],c:1,e:"Modernización."},
+
+/* 71–80 Responsabilidad */
+{q:"36. La responsabilidad profesional exige:",a:["Cumplimiento normativo","Resultados económicos","Velocidad","Competencia"],c:0,e:"Cumplimiento."},
+{q:"37. El trabajo en equipo es esencial por:",a:["Jerarquía","Complejidad del sistema","Coste","Imagen"],c:1,e:"Sistema complejo."},
+{q:"38. La comunicación efectiva reduce:",a:["Costes","Riesgos","Tráfico","Plantilla"],c:1,e:"Seguridad."},
+{q:"39. La toma de decisiones se apoya en:",a:["Intuición","Procedimientos","Costes","Velocidad"],c:1,e:"Procedimientos."},
+{q:"40. El error humano se gestiona mediante:",a:["Sanción","Diseño del sistema","Castigo","Exclusión"],c:1,e:"Enfoque sistémico."},
+
+/* 81–90 Ética y entorno */
+{q:"41. La ética profesional implica:",a:["Obediencia ciega","Responsabilidad","Beneficio","Velocidad"],c:1,e:"Responsabilidad."},
+{q:"42. El interés general prima sobre:",a:["Procedimientos","Intereses individuales","Normas","Seguridad"],c:1,e:"Servicio público."},
+{q:"43. La transparencia favorece:",a:["Control","Confianza","Costes","Competencia"],c:1,e:"Confianza."},
+{q:"44. La rendición de cuentas implica:",a:["Culpa","Explicación de decisiones","Sanción","Control político"],c:1,e:"Accountability."},
+{q:"45. El cumplimiento normativo es:",a:["Opcional","Obligatorio","Flexible","Condicionado"],c:1,e:"Siempre obligatorio."},
+
+/* 91–100 Cierre */
+{q:"46. El entorno profesional de ENAIRE es:",a:["Estático","Dinámico","Local","Simple"],c:1,e:"Entorno cambiante."},
+{q:"47. La adaptación al cambio es:",a:["Opcional","Clave","Irrelevante","Temporal"],c:1,e:"Clave."},
+{q:"48. La mejora continua se basa en:",a:["Errores","Indicadores","Análisis y acción","Sanción"],c:2,e:"Ciclo de mejora."},
+{q:"49. El objetivo último del entorno profesional es:",a:["Eficiencia","Seguridad operacional","Rentabilidad","Imagen"],c:1,e:"Seguridad."},
+{q:"50. El compromiso profesional se refleja en:",a:["Resultados","Cumplimiento y actitud","Costes","Antigüedad"],c:1,e:"Actitud profesional."}
+];
+
+let score=0, errors=0;
+const quiz=document.getElementById("quiz");
+
+questions.forEach(q=>{
+const div=document.createElement("div");
+div.className="question";
+div.innerHTML=`<p><b>${q.q}</b></p>`;
+const opts=document.createElement("div");
+opts.className="options";
+q.a.forEach((opt,j)=>{
+const b=document.createElement("button");
+b.innerText=String.fromCharCode(97+j)+") "+opt;
+b.onclick=()=>{
+if(b.classList.contains("correct")||b.classList.contains("wrong")) return;
+if(j===q.c){ b.classList.add("correct"); score++; }
+else{ b.classList.add("wrong"); errors++; opts.children[q.c].classList.add("correct"); }
+document.getElementById("score").innerText=`Aciertos: ${score} | Errores: ${errors}`;
+const exp=document.createElement("div");
+exp.className="explanation";
+exp.innerText=q.e;
+div.appendChild(exp);
+};
+opts.appendChild(b);
+});
+div.appendChild(opts);
+quiz.appendChild(div);
+});
+
+function finishTest(){
+const nota=Math.max(0, score - errors*0.33).toFixed(2);
+const final=document.getElementById("final");
+final.style.display="block";
+final.innerHTML=`<h2>Resultado final</h2><p><b>${nota} / 50</b></p><p><b>${nota>=25?"APROBADO":"SUSPENSO"}</b></p>`;
+}
+</script>
+</body>
+</html>
